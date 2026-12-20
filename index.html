@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas Eve pub trail</title>
-<meta name="claude:search" content="An interactive 3D trail map of a Christmas Eve pub crawl looping round Maidstone, Kent, finishing at The Wateringbury. Spin and zoom a night-time 3D scene of the town centre with pint-glass markers for nine Maidstone pubs and the walking loop from the station, and play the route as an animation. A timed itinerary lists each stop with its address and drinking challenge.">
+<meta name="claude:search" content="An interactive 3D trail map of a Christmas Eve pub crawl looping round Maidstone, Kent, finishing at The Wateringbury. Spin and zoom a night-time 3D scene of the town centre with pint-glass markers for nine Maidstone pubs and the walking loop from the station, with the train out to the final pub, and play the route as an animation. A timed itinerary lists each stop with its address and drinking challenge.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +36,8 @@ header p{margin:8px 0 0;color:var(--soft);max-width:68ch}
 .lb.on i{background:var(--foam);color:var(--berry);transform:scale(1.15)}
 .lb.rv{color:var(--ice);font-weight:400;font-style:italic;pointer-events:none}
 .lb.rv span{display:inline;background:none}
+.rd{position:absolute;transform:translate(-50%,-50%);font-size:13px;color:#d6e3dc;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none}
+#mapstat{position:absolute;top:10px;left:12px;font-size:13px;color:var(--soft);background:#08150fb0;padding:4px 10px;border-radius:12px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
 .ctl{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
 .ctl button{pointer-events:auto}
@@ -87,9 +89,11 @@ footer{color:var(--soft);font-size:14px}
 <div id="scene">
 <div id="load">Loading the 3D map…</div>
 <div id="labels"></div>
+<div id="mapstat">Loading streets and buildings…</div>
 <div class="hint">Drag to spin, scroll or pinch to zoom</div>
 <div class="ctl">
 <button id="vTown" aria-pressed="true">All Maidstone pubs</button>
+<button id="vFin">The Wateringbury</button>
 <button id="vAll" aria-pressed="false">Auto-spin</button>
 <button id="play">Play the route</button>
 </div>
@@ -125,10 +129,11 @@ footer{color:var(--soft);font-size:14px}
 </div>
 </div></section>
 
-<footer class="band"><div class="wrap">Pub details from <a href="https://mmk.camra.org.uk/pubguide">CAMRA Maidstone &amp; Mid Kent pub guide</a>. Train pattern from Southeastern's usual Medway Valley timetable. The 3D map shows the Maidstone loop only. Pub positions come from CAMRA listings; the river and rail line are drawn roughly, so use a phone map for walking directions.</div></footer>
+<footer class="band"><div class="wrap">Pub details from <a href="https://mmk.camra.org.uk/pubguide">CAMRA Maidstone &amp; Mid Kent pub guide</a>. Train pattern from Southeastern's usual Medway Valley timetable. The 3D map opens on the Maidstone loop; The Wateringbury button flies out to the finish. Streets, buildings, the river and the railway are real map data from OpenStreetMap contributors via Overture Maps (ODbL); pub positions come from CAMRA listings, so use a phone map for walking directions.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
 <script>
 {
 const STOPS=[
@@ -143,7 +148,7 @@ const STOPS=[
  {n:9,t:"19:55",e:"21:15",name:"Drakes",addr:"9 Fairmeadow, ME14 1JP",style:"Lively",rule:"No names or pointing",note:"Riverside bar with live bands. Usually opens 4pm on Thursdays, which is why it's last. Leave by 21:17 for the train.",lat:51.273099,lon:0.518637,walk:"8 min walk to Maidstone West"},
  {n:10,t:"21:55",e:"close",name:"The Wateringbury",addr:"Tonbridge Road, Wateringbury, ME18 5NS",style:"The finish",rule:"Before the last sip, everyone names their pub of the night and why",note:"Last pint of the night, about an hour before its usual 11pm close.",lat:51.254805,lon:0.424465,walk:""}
 ];
-const STN={mw:{name:"Maidstone West",lat:51.2706,lon:0.5152},wb:{name:"Wateringbury station",lat:51.2497,lon:0.4226}};
+const STN={mw:{name:"Maidstone West",lat:51.27066,lon:0.516},wb:{name:"Wateringbury station",lat:51.2493,lon:0.4225}};
 const ROWS=[
  {tr:1,t:"12:36",name:"Train out",sub:"Wateringbury to Maidstone West, arrive about 12:52"},
  ...STOPS.slice(0,9),
@@ -184,28 +189,55 @@ if(window.THREE&&THREE.OrbitControls){
  const P=(lat,lon,y=0)=>new THREE.Vector3((lon-LON0)*K*11132,y,-(lat-LAT0)*11054); // 1 unit = 10 m
  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
  R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);
- const S=new THREE.Scene();S.fog=new THREE.Fog(0x0c1f1a,260,720);
+ const S=new THREE.Scene();S.fog=new THREE.Fog(0x0c1f1a,320,1300);
  const C=new THREE.PerspectiveCamera(45,1,1,3000);
  const O=new THREE.OrbitControls(C,R.domElement);
- O.enableDamping=true;O.maxPolarAngle=1.35;O.minDistance=15;O.maxDistance=450;O.autoRotateSpeed=.8;
+ O.enableDamping=true;O.maxPolarAngle=1.35;O.minDistance=15;O.maxDistance=1400;O.autoRotateSpeed=.8;
  S.add(new THREE.HemisphereLight(0xdfeee8,0x0b1a14,.75));
  const sun=new THREE.DirectionalLight(0xfff2dd,.8);sun.position.set(-120,240,120);S.add(sun);
- const MAP=STOPS.slice(0,9); // Maidstone pubs only on the 3D map
+ const MAP=STOPS; // all pubs; the view starts zoomed on the Maidstone loop
  const CX=6,CZ=12;
 
  // ground
  const g=new THREE.Mesh(new THREE.CircleGeometry(300,64),new THREE.MeshLambertMaterial({color:0x173d31}));
  g.rotation.x=-Math.PI/2;g.position.set(CX,-.5,CZ);S.add(g);
- const grid=new THREE.GridHelper(600,60,0x2a5546,0x1f4a3c);grid.position.set(CX,0,CZ);S.add(grid);
- const tg=new THREE.Mesh(new THREE.CircleGeometry(70,48),new THREE.MeshBasicMaterial({color:0x2c5f4d,transparent:true,opacity:.55}));
- tg.rotation.x=-Math.PI/2;tg.position.set(CX,0.1,CZ);S.add(tg);
-
- // River Medway through town, approximate
- const river=[[51.2860,0.5120],[51.2790,0.5160],[51.2750,0.5172],[51.2718,0.5172],[51.2690,0.5166],[51.2640,0.5145]].map(a=>P(a[0],a[1],.3));
- S.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(river),80,3,8,false),new THREE.MeshLambertMaterial({color:0x5fa9c8,transparent:true,opacity:.85})));
- // rail stub towards Wateringbury, dashed
- const rail=new THREE.CatmullRomCurve3([[51.2745,0.5165],[51.2706,0.5152],[51.2672,0.5128],[51.2645,0.5105]].map(a=>P(a[0],a[1],.8)));
- const rl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(rail.getPoints(80)),new THREE.LineDashedMaterial({color:0xdfe9e4,dashSize:3,gapSize:2.5}));rl.computeLineDistances();S.add(rl);
+ const far=new THREE.Mesh(new THREE.CircleGeometry(1300,64),new THREE.MeshLambertMaterial({color:0x143529}));far.rotation.x=-Math.PI/2;far.position.set(-330,-.8,110);S.add(far);
+ // real map detail (OpenStreetMap via Overture Maps), loaded from mapdata.json
+ const rail={getPointAt:()=>new THREE.Vector3()};let railCurve=null;
+ const ribbon=(lines,w,y)=>{const pos=[],idx=[];let n=0;
+  for(const L of lines){if(L.length<2)continue;
+   for(let i=0;i<L.length;i++){const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;
+    pos.push(L[i][0]-dz*w,y,L[i][1]+dx*w,L[i][0]+dz*w,y,L[i][1]-dx*w);
+    if(i){idx.push(n-2,n-1,n,n-1,n+1,n)}n+=2}}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g};
+ const flat=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});
+ const shape=r=>{const s=new THREE.Shape(r[0].map(c=>new THREE.Vector2(c[0],-c[1])));r.slice(1).forEach(hl=>s.holes.push(new THREE.Path(hl.map(c=>new THREE.Vector2(c[0],-c[1])))));return s};
+ const roadLabels=[];
+ const st=$("mapstat");
+ (async()=>{try{
+  const res=await fetch("mapdata.json");const rd=res.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;st.textContent=`Loading streets and buildings… ${Math.round(got/1024)} KB`}
+  const D=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+  const RW={a:[1,0x7d9b90,.12],b:[.8,0x6f8e83,.11],c:[.55,0x5c7d71,.1],p:[.6,0x8fae9f,.1],s:[.28,0x4a6b5f,.08],f:[.16,0x45665a,.07]};
+  for(const k in D.roads){const [w,c,y]=RW[k]||RW.s;S.add(new THREE.Mesh(ribbon(D.roads[k],w,y),flat(c)))}
+  // water
+  const wg=new THREE.ShapeGeometry(D.water.map(shape));const wm=new THREE.Mesh(wg,flat(0x3f86a8));wm.rotation.x=-Math.PI/2;wm.position.y=.04;S.add(wm);
+  S.add(new THREE.Mesh(ribbon(D.streams,.25,.05),flat(0x3f86a8)));
+  // rail
+  const rmat=new THREE.LineDashedMaterial({color:0xe8efe9,dashSize:2.5,gapSize:2});
+  D.rail.forEach(L=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(L.map(c=>new THREE.Vector3(c[0],.5,c[1]))),rmat);l.computeLineDistances();S.add(l)});
+  // buildings
+  const geos=D.bld.map(([ht,ring])=>{const g=new THREE.ExtrudeGeometry(new THREE.Shape(ring.map(c=>new THREE.Vector2(c[0],-c[1]))),{depth:ht,bevelEnabled:false});g.rotateX(-Math.PI/2);return g});
+  const merged=THREE.BufferGeometryUtils.mergeBufferGeometries(geos);geos.forEach(g=>g.dispose());
+  S.add(new THREE.Mesh(merged,new THREE.MeshLambertMaterial({color:0x5d7d71})));
+  // street names
+  D.labels.filter(l=>l[3]>=12).forEach(([n,x,z])=>roadLabels.push({v:new THREE.Vector3(x,.6,z),n}));
+  addRoadLabels();
+  // train path along the real line
+  const tp=new THREE.CurvePath();for(let i=0;i<D.train.length-1;i++){const a=D.train[i],b=D.train[i+1];tp.add(new THREE.LineCurve3(new THREE.Vector3(a[0],.8,a[1]),new THREE.Vector3(b[0],.8,b[1])))}
+  railCurve=tp;buildPath();
+  st.textContent="";st.hidden=true;
+ }catch(e){st.textContent="Street detail couldn't load; the pubs and route still work."}})();
 
  // markers
  const glass=new THREE.CylinderGeometry(1.7,1.3,4.6,20),foam=new THREE.CylinderGeometry(1.75,1.75,1.2,20),pole=new THREE.CylinderGeometry(.2,.2,7,6);
@@ -223,19 +255,26 @@ if(window.THREE&&THREE.OrbitControls){
  const mw=P(STN.mw.lat,STN.mw.lon);
  const stb=new THREE.Mesh(new THREE.BoxGeometry(8,2.5,3),new THREE.MeshLambertMaterial({color:0xdfe9e4}));stb.position.copy(mw).setY(1.3);stb.rotation.y=.6;S.add(stb);
  labels.push({v:mw.clone().setY(5),html:`<i>Rail</i><span>${STN.mw.name}</span>`,cls:"st"});
- labels.push({v:P(51.2645,0.5105,2),html:`<span>To Wateringbury</span>`,cls:"rv"});
- labels.push({v:P(51.2795,0.5158,2),html:`<span>River Medway</span>`,cls:"rv"});
+ const wb=P(STN.wb.lat,STN.wb.lon);
+ const stw=stb.clone();stw.position.copy(wb).setY(1.3);S.add(stw);
+ labels.push({v:wb.clone().setY(5),html:`<i>Rail</i><span>${STN.wb.name}</span>`,cls:"st"});
+ labels.push({v:P(51.2565,0.4800,2),html:`<span>Medway Valley line</span>`,cls:"rv"});
+ labels.push({v:P(51.2745,0.5175,2),html:`<span>River Medway</span>`,cls:"rv"});
  lab.innerHTML=labels.map((l,k)=>`<div class="lb ${l.cls}" ${l.i!=null?`data-i="${l.i}"`:""} data-k="${k}">${l.html}</div>`).join("");
  const lbEls=[...lab.children];
  lbEls.forEach(el=>{if(el.dataset.i!=null)el.onclick=()=>pick(+el.dataset.i)});
+ const rdEls=[];
+ function addRoadLabels(){roadLabels.forEach(r=>{const d=document.createElement("div");d.className="rd";d.textContent=r.n;lab.prepend(d);rdEls.push(d)})}
 
  // route: Maidstone West -> 1..9 -> Maidstone West
  const arc=(a,b)=>{const m=a.clone().add(b).multiplyScalar(.5);m.y=Math.max(3,a.distanceTo(b)*.2);return new THREE.QuadraticBezierCurve3(a.clone().setY(.8),m,b.clone().setY(.8))};
- const sp=MAP.map(s=>P(s.lat,s.lon)),walkPts=[mw,...sp,mw],legs=[];
+ const sp=MAP.map(s=>P(s.lat,s.lon)),walkPts=[mw,...sp.slice(0,9),mw],legs=[];
  for(let i=0;i<walkPts.length-1;i++)legs.push(arc(walkPts[i],walkPts[i+1]));
  const mWalk=new THREE.MeshLambertMaterial({color:0xe63946,emissive:0x4a0b10});
- legs.forEach(c=>S.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.6,8,false),mWalk)));
- const path=new THREE.CurvePath();legs.forEach(c=>path.add(c));
+ const fin=arc(wb,sp[9]);
+ [...legs,fin].forEach(c=>S.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.6,8,false),mWalk)));
+ let path=new THREE.CurvePath(),TF=1;legs.forEach(c=>path.add(c));
+ function buildPath(){path=new THREE.CurvePath();[...legs,railCurve,fin].forEach(c=>path.add(c));const cl=path.getCurveLengths();TF=cl[legs.length-1]/cl[cl.length-1]}
  const walker=new THREE.Mesh(new THREE.SphereGeometry(1.8,20,16),new THREE.MeshBasicMaterial({color:0xfffaf0}));walker.visible=false;S.add(walker);
  walker.add(new THREE.PointLight(0xfff2dd,1.2,40));
 
@@ -253,7 +292,8 @@ if(window.THREE&&THREE.OrbitControls){
  C.position.copy(HOME.pos);O.target.copy(HOME.tgt);
  $("vTown").onclick=()=>{$("vTown").setAttribute("aria-pressed",true);go(HOME.pos.clone(),HOME.tgt.clone())};
  $("vAll").onclick=()=>{O.autoRotate=!O.autoRotate;$("vAll").setAttribute("aria-pressed",O.autoRotate)};
- pick=i=>{showCard(i);if(i>=MAP.length)return;const p=sp[i];const off=C.position.clone().sub(O.target).normalize().multiplyScalar(60);off.y=Math.max(off.y,32);go(p.clone().add(off),p.clone());$("vTown").setAttribute("aria-pressed",false)};
+ $("vFin").onclick=()=>pick(9);
+ pick=i=>{showCard(i);const p=sp[i];const off=C.position.clone().sub(O.target).normalize().multiplyScalar(60);off.y=Math.max(off.y,32);go(p.clone().add(off),p.clone());$("vTown").setAttribute("aria-pressed",false)};
 
  // play
  let playing=null;
@@ -270,15 +310,16 @@ if(window.THREE&&THREE.OrbitControls){
  const size=()=>{const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};
  const ro=new ResizeObserver(size);ro.observe(box);size();
 
- const tmp=new THREE.Vector3(),ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+ const FOL=new THREE.Vector3(50,80,100),tmp=new THREE.Vector3(),ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
  const loop=now=>{
   requestAnimationFrame(loop);
   if(fly){const k=Math.min(1,(now-fly.s)/(reduce?1:1200)),e=ease(k);C.position.lerpVectors(fly.p0,fly.p1,e);O.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1)fly=null}
-  if(playing){const k=((now-playing.s)/20000);if(k>=1){playing=null;walker.visible=false;$("play").textContent="Play again"}else{walker.position.copy(path.getPointAt(k));
+  if(playing){const k=((now-playing.s)/30000);if(k>=1){playing=null;walker.visible=false;$("play").textContent="Play again"}else{walker.position.copy(path.getPointAt(k));if(k>TF){fly=null;O.target.lerp(walker.position,.06);C.position.lerp(tmp.copy(walker.position).add(FOL),.04)}
    let best=-1,bd=1e9;sp.forEach((p,i)=>{const d=p.distanceTo(walker.position);if(d<bd){bd=d;best=i}});if(bd<4&&best!==sel)showCard(best)}}
   if(!reduce){const a=sg.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=.25;if(a[i]<0)a[i]=300}sg.attributes.position.needsUpdate=true}
   O.update();R.render(S,C);
   const w=box.clientWidth,h=box.clientHeight;
+  roadLabels.forEach((r,k)=>{const el=rdEls[k];if(C.position.distanceTo(r.v)>170){el.style.display="none";return}tmp.copy(r.v).project(C);if(tmp.z>1){el.style.display="none";return}el.style.display="";el.style.left=((tmp.x+1)/2*w)+"px";el.style.top=((1-tmp.y)/2*h)+"px"});
   labels.forEach((l,k)=>{tmp.copy(l.v).project(C);const el=lbEls[k];
    if(tmp.z>1){el.style.display="none";return}el.style.display="";el.style.left=((tmp.x+1)/2*w)+"px";el.style.top=((1-tmp.y)/2*h)+"px"});
  };
