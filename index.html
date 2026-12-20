@@ -120,7 +120,7 @@ footer{color:var(--soft);font-size:14px}
 <li>Opening times are the pubs' usual Thursday hours from CAMRA. Christmas Eve hours can change, so ring ahead.</li>
 <li>Drakes usually opens at 4pm on Thursdays, so it moves from first to last. It is also the closest pub to Maidstone West.</li><li>The Brenchley is now listed as the Bullseye, 91 High Street.</li>
 <li>Bonus 10th: The Railway sits beside Wateringbury station and usually closes at 10pm.</li>
-<li>Food: both Wetherspoons (stops 3 and 9) serve food all day.</li><li>Dropped from last year: Market House. Its rule (no touching the bar or table) moves to The Wateringbury.</li>
+<li>Food: both Wetherspoons (stops 3 and 9) serve food all day.</li><li>Dropped from last year: Market House. All challenges are new for this year.</li><li>Kit to bring: Christmas crackers, a red nose and a bag of tat for pass the parcel.</li>
 </ul>
 </div>
 </div></section>
@@ -132,17 +132,17 @@ footer{color:var(--soft);font-size:14px}
 <script>
 {
 const STOPS=[
- {n:1,t:"13:00",e:"13:40",name:"The Old House at Home",addr:"10 Pudding Lane, ME14 1LN",style:"Traditional",rule:"Say \u201cSK\u00c5L\u201d before every sip",note:"10 minutes' walk from Maidstone West over the bridge. Opens 11am.",lat:51.2744,lon:0.52215,walk:"2 min walk"},
- {n:2,t:"13:45",e:"14:25",name:"Druids Arms",addr:"24 Earl Street, ME14 1PP",style:"Traditional",rule:"Aussie accents only",note:"Round the corner on Earl Street.",lat:51.274948,lon:0.521762,walk:"5 min walk"},
- {n:3,t:"14:35",e:"15:15",name:"The Society Rooms",addr:"Brenchley House, Week Street, ME14 1RF",style:"Cheap",rule:"No phones. Nearest guess at the time wins",note:"Wetherspoon, and a good place to eat.",lat:51.277,lon:0.5229,walk:"5 min walk"},
- {n:4,t:"15:20",e:"16:00",name:"The Eagle",addr:"56 Brewer Street, ME14 1RZ",style:"Traditional",rule:"Raid another table for something useless but symbolic",note:"Back-street local, open from noon on Thursdays.",lat:51.277141,lon:0.525717,walk:"3 min walk"},
- {n:5,t:"16:05",e:"16:45",name:"Rifle Volunteers",addr:"28 Wyatt Street, ME14 1EU",style:"Traditional real ale",rule:"Left hand only",note:"Goacher's house with an unspoilt Victorian bar.",lat:51.276074,lon:0.527039,walk:"5 min walk"},
- {n:6,t:"16:50",e:"17:30",name:"The Coach House",addr:"11 Queen Anne Road, ME14 1HA",style:"Traditional",rule:"No pissing or swearing",note:"Usually opens at 2pm on Thursdays. The furthest east point of the loop.",lat:51.275397,lon:0.53064,walk:"12 min walk south"},
- {n:7,t:"17:45",e:"18:25",name:"Ye Olde Thirsty Pig",addr:"4A Knightrider Street, ME15 6LP",style:"Lively",rule:"Gladiator entrance",note:"Historic 15th-century pub with a wide ale range.",lat:51.270458,lon:0.525044,walk:"8 min walk"},
- {n:8,t:"18:35",e:"19:10",name:"Bullseye (was The Brenchley)",addr:"91 High Street, ME14 1SA",style:"Lively",rule:"No names, nicknames or pointing",note:"CAMRA now lists The Brenchley as the Bullseye. Worth checking it's the place you remember.",lat:51.273455,lon:0.522604,walk:"1 min walk"},
- {n:9,t:"19:15",e:"19:50",name:"The Muggleton Inn",addr:"8-9 High Street, ME14 1HJ",style:"Cheap",rule:"No thumbs while drinking",note:"Wetherspoon in a grand old High Street building.",lat:51.273699,lon:0.52231,walk:"5 min walk"},
- {n:10,t:"20:00",e:"20:50",name:"Drakes",addr:"9 Fairmeadow, ME14 1JP",style:"Lively",rule:"You can't put your drink down",note:"Riverside bar with live bands. Usually opens 4pm on Thursdays, which is why it's last. Leave by 20:52 for the train.",lat:51.273099,lon:0.518637,walk:"8 min walk to Maidstone West"},
- {n:11,t:"21:30",e:"close",name:"The Wateringbury",addr:"Tonbridge Road, Wateringbury, ME18 5NS",style:"The finish",rule:"No touching the bar or table",note:"Last pint of the night. Usually closes at 11pm.",lat:51.254805,lon:0.424465,walk:""}
+ {n:1,t:"13:00",e:"13:40",name:"The Old House at Home",addr:"10 Pudding Lane, ME14 1LN",style:"Traditional",rule:"Cracker hats on, and they stay on for the rest of the crawl",note:"10 minutes' walk from Maidstone West over the bridge. Opens 11am.",lat:51.2744,lon:0.52215,walk:"2 min walk"},
+ {n:2,t:"13:45",e:"14:25",name:"Druids Arms",addr:"24 Earl Street, ME14 1PP",style:"Traditional",rule:"Order your round using only Christmas song lyrics",note:"Round the corner on Earl Street.",lat:51.274948,lon:0.521762,walk:"5 min walk"},
+ {n:3,t:"14:35",e:"15:15",name:"The Society Rooms",addr:"Brenchley House, Week Street, ME14 1RF",style:"Cheap",rule:"Secret elf: draw names, then get your person to say \u201cMerry Christmas\u201d without asking them to",note:"Wetherspoon, and a good place to eat.",lat:51.277,lon:0.5229,walk:"5 min walk"},
+ {n:4,t:"15:20",e:"16:00",name:"The Eagle",addr:"56 Brewer Street, ME14 1RZ",style:"Traditional",rule:"Reindeer hooves: hold your pint with both hands",note:"Back-street local, open from noon on Thursdays.",lat:51.277141,lon:0.525717,walk:"3 min walk"},
+ {n:5,t:"16:05",e:"16:45",name:"Rifle Volunteers",addr:"28 Wyatt Street, ME14 1EU",style:"Traditional real ale",rule:"Banned word is \u201cpint\u201d. Say it and you sing a line of a carol to the pub",note:"Goacher's house with an unspoilt Victorian bar.",lat:51.276074,lon:0.527039,walk:"5 min walk"},
+ {n:6,t:"16:50",e:"17:30",name:"The Coach House",addr:"11 Queen Anne Road, ME14 1HA",style:"Traditional",rule:"Naughty list: three strikes for phones or pointing and you buy the crisps",note:"Usually opens at 2pm on Thursdays. The furthest east point of the loop.",lat:51.275397,lon:0.53064,walk:"12 min walk south"},
+ {n:7,t:"17:45",e:"18:25",name:"Ye Olde Thirsty Pig",addr:"4A Knightrider Street, ME15 6LP",style:"Lively",rule:"Santa's entrance: walk in with a \u201cHo ho ho\u201d",note:"Historic 15th-century pub with a wide ale range.",lat:51.270458,lon:0.525044,walk:"8 min walk"},
+ {n:8,t:"18:35",e:"19:10",name:"Bullseye (was The Brenchley)",addr:"91 High Street, ME14 1SA",style:"Lively",rule:"Pass the parcel: whoever ends up holding the tat at the end of the pint wears it to the next pub",note:"CAMRA now lists The Brenchley as the Bullseye. Worth checking it's the place you remember.",lat:51.273455,lon:0.522604,walk:"1 min walk"},
+ {n:9,t:"19:15",e:"19:50",name:"The Muggleton Inn",addr:"8-9 High Street, ME14 1HJ",style:"Cheap",rule:"Rudolph: last to finish wears the red nose to the next pub",note:"Wetherspoon in a grand old High Street building.",lat:51.273699,lon:0.52231,walk:"5 min walk"},
+ {n:10,t:"20:00",e:"20:50",name:"Drakes",addr:"9 Fairmeadow, ME14 1JP",style:"Lively",rule:"If the band plays, everyone dances for one song",note:"Riverside bar with live bands. Usually opens 4pm on Thursdays, which is why it's last. Leave by 20:52 for the train.",lat:51.273099,lon:0.518637,walk:"8 min walk to Maidstone West"},
+ {n:11,t:"21:30",e:"close",name:"The Wateringbury",addr:"Tonbridge Road, Wateringbury, ME18 5NS",style:"The finish",rule:"Christmas toast: everyone gives a 20-second highlight of their year before the last sip",note:"Last pint of the night. Usually closes at 11pm.",lat:51.254805,lon:0.424465,walk:""}
 ];
 const STN={mw:{name:"Maidstone West",lat:51.2706,lon:0.5152},wb:{name:"Wateringbury station",lat:51.2497,lon:0.4226}};
 const ROWS=[
