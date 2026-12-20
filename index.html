@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas Eve pub trail</title>
-<meta name="claude:search" content="An interactive 3D trail map of a Christmas Eve pub crawl looping round Maidstone, Kent, finishing at The Wateringbury. Spin and zoom a night-time 3D scene of the town centre with pint-glass markers for nine Maidstone pubs and the walking loop from the station, with the train out to the final pub, and play the route as an animation. A timed itinerary lists each stop with its address and drinking challenge.">
+<meta name="claude:search" content="An interactive 3D trail map of a Christmas Eve pub crawl looping round Maidstone, Kent, finishing at The Wateringbury. Spin and zoom a night-time 3D scene of the town centre with pint-glass markers for nine Maidstone pubs and the walking loop from the station, with the train out to the final pub, and watch Santa's sleigh fly the route, with falling snow, fairy lights and a Christmas tree. A timed itinerary lists each stop with its address and drinking challenge.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -95,7 +95,7 @@ footer{color:var(--soft);font-size:14px}
 <button id="vTown" aria-pressed="true">All Maidstone pubs</button>
 <button id="vFin">The Wateringbury</button>
 <button id="vAll" aria-pressed="false">Auto-spin</button>
-<button id="play">Play the route</button>
+<button id="play">Ride with Santa</button>
 </div>
 </div>
 <aside>
@@ -199,11 +199,11 @@ if(window.THREE&&THREE.OrbitControls){
  const CX=6,CZ=12;
 
  // ground
- const g=new THREE.Mesh(new THREE.CircleGeometry(300,64),new THREE.MeshLambertMaterial({color:0x173d31}));
+ const g=new THREE.Mesh(new THREE.CircleGeometry(300,64),new THREE.MeshLambertMaterial({color:0xb9c9c6}));
  g.rotation.x=-Math.PI/2;g.position.set(CX,-.5,CZ);S.add(g);
- const far=new THREE.Mesh(new THREE.CircleGeometry(1300,64),new THREE.MeshLambertMaterial({color:0x143529}));far.rotation.x=-Math.PI/2;far.position.set(-330,-.8,110);S.add(far);
+ const far=new THREE.Mesh(new THREE.CircleGeometry(1300,64),new THREE.MeshLambertMaterial({color:0xa9bbb8}));far.rotation.x=-Math.PI/2;far.position.set(-330,-.8,110);S.add(far);
  // real map detail (OpenStreetMap via Overture Maps), loaded from mapdata.json
- const rail={getPointAt:()=>new THREE.Vector3()};let railCurve=null;
+ const rail={getPointAt:()=>new THREE.Vector3()};let railCurve=null;const lights={},tree={};
  const ribbon=(lines,w,y)=>{const pos=[],idx=[];let n=0;
   for(const L of lines){if(L.length<2)continue;
    for(let i=0;i<L.length;i++){const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)];let dx=b[0]-a[0],dz=b[1]-a[1];const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;
@@ -218,7 +218,7 @@ if(window.THREE&&THREE.OrbitControls){
   const res=await fetch("mapdata.json");const rd=res.body.getReader();const parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;st.textContent=`Loading streets and buildings… ${Math.round(got/1024)} KB`}
   const D=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
-  const RW={a:[1,0x7d9b90,.12],b:[.8,0x6f8e83,.11],c:[.55,0x5c7d71,.1],p:[.6,0x8fae9f,.1],s:[.28,0x4a6b5f,.08],f:[.16,0x45665a,.07]};
+  const RW={a:[1,0x4b5a5e,.12],b:[.8,0x56666a,.11],c:[.55,0x66767a,.1],p:[.6,0x7a6a5a,.1],s:[.28,0x7c8a8c,.08],f:[.16,0x8a9799,.07]};
   for(const k in D.roads){const [w,c,y]=RW[k]||RW.s;S.add(new THREE.Mesh(ribbon(D.roads[k],w,y),flat(c)))}
   // water
   const wg=new THREE.ShapeGeometry(D.water.map(shape));const wm=new THREE.Mesh(wg,flat(0x3f86a8));wm.rotation.x=-Math.PI/2;wm.position.y=.04;S.add(wm);
@@ -229,13 +229,25 @@ if(window.THREE&&THREE.OrbitControls){
   // buildings
   const geos=D.bld.map(([ht,ring])=>{const g=new THREE.ExtrudeGeometry(new THREE.Shape(ring.map(c=>new THREE.Vector2(c[0],-c[1]))),{depth:ht,bevelEnabled:false});g.rotateX(-Math.PI/2);return g});
   const merged=THREE.BufferGeometryUtils.mergeBufferGeometries(geos);geos.forEach(g=>g.dispose());
-  S.add(new THREE.Mesh(merged,new THREE.MeshLambertMaterial({color:0x5d7d71})));
+  S.add(new THREE.Mesh(merged,new THREE.MeshLambertMaterial({color:0x6e5f55})));
+  // snow on the roofs
+  const roofs=new THREE.ShapeGeometry(D.bld.map(([ht,ring])=>new THREE.Shape(ring.map(c=>new THREE.Vector2(c[0],-c[1])))));
+  { const pos=roofs.attributes.position;let k=0;const hs=[];D.bld.forEach(([ht,ring])=>{const s=new THREE.Shape(ring.map(c=>new THREE.Vector2(c[0],-c[1])));const n=new THREE.ShapeGeometry(s).attributes.position.count;for(let j=0;j<n;j++)hs.push(ht)});
+    for(let i=0;i<pos.count;i++)pos.setZ(i,(hs[i]||0)+.02);pos.needsUpdate=true}
+  const rm=new THREE.Mesh(roofs,new THREE.MeshLambertMaterial({color:0xf4f8f8,side:THREE.DoubleSide}));rm.rotation.x=-Math.PI/2;S.add(rm);
+  // fairy lights along the shopping streets
+  { const lp=[],lc=[],pal=[[1,.25,.25],[1,.85,.35],[.35,1,.5],[.45,.7,1],[1,1,1]];
+    for(const k of ["p","b","a"])for(const L of (D.roads[k]||[]))for(let i=0;i<L.length-1;i++){const [x0,z0]=L[i],[x1,z1]=L[i+1];const d=Math.hypot(x1-x0,z1-z0);
+      if(Math.hypot(x0-CX,z0-CZ)>110)continue;
+      for(let t=0;t<d;t+=1.6){const f=t/d,c=pal[(lp.length/3)%5|0];lp.push(x0+(x1-x0)*f,1.6+Math.sin(t*1.3)*.25,z0+(z1-z0)*f);lc.push(...c)}}
+    lights.geo=new THREE.BufferGeometry();lights.geo.setAttribute("position",new THREE.Float32BufferAttribute(lp,3));lights.base=new Float32Array(lc);lights.geo.setAttribute("color",new THREE.Float32BufferAttribute(lc.slice(),3));
+    S.add(new THREE.Points(lights.geo,new THREE.PointsMaterial({size:.7,vertexColors:true,transparent:true,depthWrite:false})))}
   // street names
   D.labels.filter(l=>l[3]>=12).forEach(([n,x,z])=>roadLabels.push({v:new THREE.Vector3(x,.6,z),n}));
   addRoadLabels();
   // train path along the real line
-  const tp=new THREE.CurvePath();for(let i=0;i<D.train.length-1;i++){const a=D.train[i],b=D.train[i+1];tp.add(new THREE.LineCurve3(new THREE.Vector3(a[0],.8,a[1]),new THREE.Vector3(b[0],.8,b[1])))}
-  railCurve=tp;buildPath();
+  railCurve=[];for(let i=0;i<D.train.length-1;i++){const a=D.train[i],b=D.train[i+1];railCurve.push(new THREE.LineCurve3(new THREE.Vector3(a[0],.8,a[1]),new THREE.Vector3(b[0],.8,b[1])))}
+  buildPath();
   st.textContent="";st.hidden=true;
  }catch(e){st.textContent="Street detail couldn't load; the pubs and route still work."}})();
 
@@ -274,16 +286,63 @@ if(window.THREE&&THREE.OrbitControls){
  const fin=arc(wb,sp[9]);
  [...legs,fin].forEach(c=>S.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.6,8,false),mWalk)));
  let path=new THREE.CurvePath(),TF=1;legs.forEach(c=>path.add(c));
- function buildPath(){path=new THREE.CurvePath();[...legs,railCurve,fin].forEach(c=>path.add(c));const cl=path.getCurveLengths();TF=cl[legs.length-1]/cl[cl.length-1]}
- const walker=new THREE.Mesh(new THREE.SphereGeometry(1.8,20,16),new THREE.MeshBasicMaterial({color:0xfffaf0}));walker.visible=false;S.add(walker);
- walker.add(new THREE.PointLight(0xfff2dd,1.2,40));
+ function buildPath(){path=new THREE.CurvePath();[...legs,...railCurve,fin].forEach(c=>path.add(c));const cl=path.getCurveLengths();TF=cl[legs.length-1]/cl[cl.length-1]}
+ // Santa's sleigh and reindeer
+ const M=c=>new THREE.MeshLambertMaterial({color:c}),mesh=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o};
+ const walker=new THREE.Group(),sleigh=new THREE.Group();walker.add(sleigh);
+ const red=M(0xc8102e),gold=M(0xe8b04a),white=M(0xffffff),skin=M(0xf1c9a5),brown=M(0x6b4423),dark=M(0x2b1a10);
+ sleigh.add(mesh(new THREE.BoxGeometry(1.6,.9,3),red,0,1,0));
+ sleigh.add(mesh(new THREE.BoxGeometry(1.6,1.4,.5),red,0,1.4,1.3));
+ sleigh.add(mesh(new THREE.BoxGeometry(1.7,.15,3.1),gold,0,1.5,0));
+ for(const x of[-.7,.7]){const r=mesh(new THREE.TorusGeometry(.5,.08,6,16,Math.PI),gold,x,.5,-1.6);r.rotation.y=Math.PI/2;sleigh.add(r);sleigh.add(mesh(new THREE.BoxGeometry(.12,.12,3.2),gold,x,0,0))}
+ sleigh.add(mesh(new THREE.SphereGeometry(.7,12,10),brown,0,1.9,.9)); // sack
+ const santa=new THREE.Group();santa.position.set(0,1.5,-.1);sleigh.add(santa);
+ santa.add(mesh(new THREE.CylinderGeometry(.45,.6,1.1,12),red,0,.6,0));
+ santa.add(mesh(new THREE.CylinderGeometry(.62,.62,.15,12),dark,0,.55,0));
+ santa.add(mesh(new THREE.SphereGeometry(.35,12,10),skin,0,1.45,0));
+ santa.add(mesh(new THREE.SphereGeometry(.32,12,10),white,0,1.3,-.18));
+ santa.add(mesh(new THREE.ConeGeometry(.33,.7,12),red,0,1.95,.05));
+ santa.add(mesh(new THREE.SphereGeometry(.12,8,6),white,0,2.3,.1));
+ {const belt=mesh(new THREE.TorusGeometry(.3,.08,6,14),white,0,1.65,0);belt.rotation.x=Math.PI/2;santa.add(belt)}
+ const deer=[];
+ for(let i=0;i<2;i++)for(const x of[-.55,.55]){const d=new THREE.Group();d.position.set(x,1,-3.6-i*2.1);
+  d.add(mesh(new THREE.BoxGeometry(.5,.55,1.3),brown,0,.9,0));
+  d.add(mesh(new THREE.BoxGeometry(.35,.4,.55),brown,0,1.4,-.75));
+  for(const lx of[-.15,.15])for(const lz of[-.45,.45])d.add(mesh(new THREE.BoxGeometry(.1,.7,.1),dark,lx,.35,lz));
+  for(const ax of[-.15,.15]){const an=mesh(new THREE.CylinderGeometry(.04,.04,.6,5),M(0xd8c3a0),ax,1.85,-.6);an.rotation.z=ax*3;d.add(an)}
+  if(i===1&&x<0)d.add(mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xff2020}),0,1.4,-1.08));
+  sleigh.add(d);deer.push(d)}
+ const reins=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,2,-.6),new THREE.Vector3(0,2.2,-5.5)]),new THREE.LineBasicMaterial({color:0xe8b04a}));sleigh.add(reins);
+ sleigh.scale.setScalar(.9);
+ walker.visible=false;S.add(walker);
+ walker.add(new THREE.PointLight(0xfff2dd,1.4,45));
+ // sparkle trail behind the sleigh
+ const TN=160,tg2=new THREE.BufferGeometry(),ta=new Float32Array(TN*3).fill(-999);let ti=0;
+ tg2.setAttribute("position",new THREE.BufferAttribute(ta,3));
+ const trail=new THREE.Points(tg2,new THREE.PointsMaterial({color:0xffe9a8,size:.6,transparent:true,opacity:.9,depthWrite:false}));S.add(trail);
 
- // snow
+ // big Christmas tree on the High Street
+ { const t=new THREE.Group();t.position.set(-1,0,18);
+   t.add(mesh(new THREE.CylinderGeometry(.35,.45,1.4,8),dark,0,.7,0));
+   [[3.2,3.6,2.4],[2.5,3.2,4.4],[1.7,2.8,6.2]].forEach(([r,hh,y])=>t.add(mesh(new THREE.ConeGeometry(r,hh,16),M(0x1f6b3a),0,y,0)));
+   const star=mesh(new THREE.OctahedronGeometry(.6),new THREE.MeshBasicMaterial({color:0xffd84d}),0,7.9,0);t.add(star);
+   {const pl=new THREE.PointLight(0xffd84d,1,25);pl.position.y=8;t.add(pl)}
+   const bp=[],bc=[];for(let i=0;i<90;i++){const y=1.6+Math.random()*5.6,r=(7.9-y)*.48+.05,a=Math.random()*6.28;bp.push(Math.cos(a)*r,y,Math.sin(a)*r);bc.push(...[[1,.2,.2],[1,.85,.3],[.4,.7,1],[1,1,1]][i%4])}
+   const bg=new THREE.BufferGeometry();bg.setAttribute("position",new THREE.Float32BufferAttribute(bp,3));bg.setAttribute("color",new THREE.Float32BufferAttribute(bc,3));
+   t.add(new THREE.Points(bg,new THREE.PointsMaterial({size:.5,vertexColors:true})));S.add(t);tree.star=star}
+ // little trees dotted around the edge of town
+ for(let i=0;i<40;i++){const a=i/40*6.283+Math.random()*.1,r=95+Math.random()*60,x=CX+Math.cos(a)*r,z=CZ+Math.sin(a)*r;
+   const s=.6+Math.random()*.6;const c=mesh(new THREE.ConeGeometry(1.6*s,4*s,8),M(0x2a6e46),x,2*s,z);S.add(c);S.add(mesh(new THREE.ConeGeometry(1.2*s,.8*s,8),M(0xf4f8f8),x,3.7*s,z))}
+
+ // snow: heavy over town, lighter over the valley
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
- const N=700,sg=new THREE.BufferGeometry(),sa=new Float32Array(N*3);
- for(let i=0;i<N;i++){sa[i*3]=(Math.random()-.5)*320+CX;sa[i*3+1]=Math.random()*160;sa[i*3+2]=(Math.random()-.5)*320+CZ}
+ const N=4200,sg=new THREE.BufferGeometry(),sa=new Float32Array(N*3),sv=new Float32Array(N);
+ for(let i=0;i<N;i++){const far=i>=3000;sa[i*3]=far?-330+(Math.random()-.5)*900:(Math.random()-.5)*340+CX;sa[i*3+1]=Math.random()*(far?260:170);sa[i*3+2]=far?110+(Math.random()-.5)*600:(Math.random()-.5)*340+CZ;sv[i]=.12+Math.random()*.25}
  sg.setAttribute("position",new THREE.BufferAttribute(sa,3));
- S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.9,transparent:true,opacity:.8})));
+ S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.85,transparent:true,opacity:.9,depthWrite:false})));
+ const fg=new THREE.BufferGeometry(),fa=new Float32Array(900*3);for(let i=0;i<900;i++){fa[i*3]=(Math.random()-.5)*340+CX;fa[i*3+1]=Math.random()*170;fa[i*3+2]=(Math.random()-.5)*340+CZ}
+ fg.setAttribute("position",new THREE.BufferAttribute(fa,3));
+ S.add(new THREE.Points(fg,new THREE.PointsMaterial({color:0xffffff,size:1.8,transparent:true,opacity:.55,depthWrite:false})));
 
  // camera
  const HOME={pos:new THREE.Vector3(CX+60,115,CZ+125),tgt:new THREE.Vector3(CX,0,CZ)};
@@ -297,7 +356,7 @@ if(window.THREE&&THREE.OrbitControls){
 
  // play
  let playing=null;
- $("play").onclick=()=>{if(playing){playing=null;walker.visible=false;$("play").textContent="Play the route";return}
+ $("play").onclick=()=>{if(playing){playing=null;walker.visible=false;ta.fill(-999);tg2.attributes.position.needsUpdate=true;$("play").textContent="Ride with Santa";return}
   playing={s:performance.now()};walker.visible=true;$("play").textContent="Stop";$("vTown").click()};
 
  // picking
@@ -314,9 +373,15 @@ if(window.THREE&&THREE.OrbitControls){
  const loop=now=>{
   requestAnimationFrame(loop);
   if(fly){const k=Math.min(1,(now-fly.s)/(reduce?1:1200)),e=ease(k);C.position.lerpVectors(fly.p0,fly.p1,e);O.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1)fly=null}
-  if(playing){const k=((now-playing.s)/30000);if(k>=1){playing=null;walker.visible=false;$("play").textContent="Play again"}else{walker.position.copy(path.getPointAt(k));if(k>TF){fly=null;O.target.lerp(walker.position,.06);C.position.lerp(tmp.copy(walker.position).add(FOL),.04)}
-   let best=-1,bd=1e9;sp.forEach((p,i)=>{const d=p.distanceTo(walker.position);if(d<bd){bd=d;best=i}});if(bd<4&&best!==sel)showCard(best)}}
-  if(!reduce){const a=sg.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=.25;if(a[i]<0)a[i]=300}sg.attributes.position.needsUpdate=true}
+  if(playing){const k=((now-playing.s)/30000);if(k>=1){playing=null;walker.visible=false;$("play").textContent="Ride again"}else{const pt=path.getPointAt(Math.min(k,.999));if(pt)walker.position.copy(pt);walker.position.y+=5+Math.sin(now/300)*.5;{const q=path.getPointAt(Math.min(k+.003,.9995));if(pt&&q&&(q.x!==pt.x||q.z!==pt.z))walker.rotation.y=Math.atan2(-(q.x-pt.x),-(q.z-pt.z))}if(k>TF){fly=null;O.target.lerp(walker.position,.06);C.position.lerp(tmp.copy(walker.position).add(FOL),.04)}
+   let best=-1,bd=1e9;sp.forEach((p,i)=>{const d=Math.hypot(p.x-walker.position.x,p.z-walker.position.z);if(d<bd){bd=d;best=i}});if(bd<4&&best!==sel)showCard(best)}}
+  if(!reduce){const a=sg.attributes.position.array,tt=now/1000;for(let i=0,j=1;j<a.length;i++,j+=3){a[j]-=sv[i];a[j-1]+=Math.sin(tt+i)*.03;if(a[j]<0)a[j]=i>=3000?260:170}sg.attributes.position.needsUpdate=true;
+   const b=fg.attributes.position.array;for(let j=1;j<b.length;j+=3){b[j]-=.45;if(b[j]<0)b[j]=170}fg.attributes.position.needsUpdate=true;
+   if(lights.geo&&((now/250|0)!==lights.tick)){lights.tick=now/250|0;const c=lights.geo.attributes.color.array,bs=lights.base;for(let i=0;i<c.length;i+=3){const on=((i/3+lights.tick)%4)?1:.25;c[i]=bs[i]*on;c[i+1]=bs[i+1]*on;c[i+2]=bs[i+2]*on}lights.geo.attributes.color.needsUpdate=true}
+   if(tree.star)tree.star.rotation.y=tt;
+   if(playing){santa.rotation.z=Math.sin(tt*6)*.05;deer.forEach((d,i)=>d.position.y=1+Math.abs(Math.sin(tt*8+i))*.4);
+     const p=walker.position;ta[ti*3]=p.x+(Math.random()-.5);ta[ti*3+1]=p.y+.8+(Math.random()-.5);ta[ti*3+2]=p.z+(Math.random()-.5);ti=(ti+1)%TN;
+     for(let j=1;j<ta.length;j+=3)ta[j]-=.03;tg2.attributes.position.needsUpdate=true}}
   O.update();R.render(S,C);
   const w=box.clientWidth,h=box.clientHeight;
   roadLabels.forEach((r,k)=>{const el=rdEls[k];if(C.position.distanceTo(r.v)>170){el.style.display="none";return}tmp.copy(r.v).project(C);if(tmp.z>1){el.style.display="none";return}el.style.display="";el.style.left=((tmp.x+1)/2*w)+"px";el.style.top=((1-tmp.y)/2*h)+"px"});
