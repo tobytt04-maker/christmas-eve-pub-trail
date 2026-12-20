@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas Eve pub trail</title>
-<meta name="claude:search" content="An interactive 3D trail map of a Christmas Eve pub crawl looping round Maidstone, Kent, finishing at The Wateringbury. Spin and zoom a night-time 3D scene with pint-glass markers for ten pubs, walking legs and the train out and back, and play the route as an animation. A timed itinerary lists each stop with its address and drinking challenge.">
+<meta name="claude:search" content="An interactive 3D trail map of a Christmas Eve pub crawl looping round Maidstone, Kent, finishing at The Wateringbury. Spin and zoom a night-time 3D scene of the town centre with pint-glass markers for nine Maidstone pubs and the walking loop from the station, and play the route as an animation. A timed itinerary lists each stop with its address and drinking challenge.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -89,8 +89,8 @@ footer{color:var(--soft);font-size:14px}
 <div id="labels"></div>
 <div class="hint">Drag to spin, scroll or pinch to zoom</div>
 <div class="ctl">
-<button id="vTown" aria-pressed="true">Maidstone</button>
-<button id="vAll" aria-pressed="false">Whole day</button>
+<button id="vTown" aria-pressed="true">All Maidstone pubs</button>
+<button id="vAll" aria-pressed="false">Auto-spin</button>
 <button id="play">Play the route</button>
 </div>
 </div>
@@ -125,7 +125,7 @@ footer{color:var(--soft);font-size:14px}
 </div>
 </div></section>
 
-<footer class="band"><div class="wrap">Pub details from <a href="https://mmk.camra.org.uk/pubguide">CAMRA Maidstone &amp; Mid Kent pub guide</a>. Train pattern from Southeastern's usual Medway Valley timetable. Map positions are approximate and the river and rail lines are drawn roughly, so use a phone map for walking directions.</div></footer>
+<footer class="band"><div class="wrap">Pub details from <a href="https://mmk.camra.org.uk/pubguide">CAMRA Maidstone &amp; Mid Kent pub guide</a>. Train pattern from Southeastern's usual Medway Valley timetable. The 3D map shows the Maidstone loop only. Pub positions come from CAMRA listings; the river and rail line are drawn roughly, so use a phone map for walking directions.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -184,84 +184,81 @@ if(window.THREE&&THREE.OrbitControls){
  const P=(lat,lon,y=0)=>new THREE.Vector3((lon-LON0)*K*11132,y,-(lat-LAT0)*11054); // 1 unit = 10 m
  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
  R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);
- const S=new THREE.Scene();S.fog=new THREE.Fog(0x0c1f1a,500,1600);
- const C=new THREE.PerspectiveCamera(45,1,1,5000);
+ const S=new THREE.Scene();S.fog=new THREE.Fog(0x0c1f1a,260,720);
+ const C=new THREE.PerspectiveCamera(45,1,1,3000);
  const O=new THREE.OrbitControls(C,R.domElement);
- O.enableDamping=true;O.maxPolarAngle=1.35;O.minDistance=30;O.maxDistance=1400;
+ O.enableDamping=true;O.maxPolarAngle=1.35;O.minDistance=15;O.maxDistance=450;O.autoRotateSpeed=.8;
  S.add(new THREE.HemisphereLight(0xdfeee8,0x0b1a14,.75));
- const sun=new THREE.DirectionalLight(0xfff2dd,.8);sun.position.set(-200,400,200);S.add(sun);
+ const sun=new THREE.DirectionalLight(0xfff2dd,.8);sun.position.set(-120,240,120);S.add(sun);
+ const MAP=STOPS.slice(0,9); // Maidstone pubs only on the 3D map
+ const CX=-4,CZ=12;
 
  // ground
- const g=new THREE.Mesh(new THREE.CircleGeometry(2200,64),new THREE.MeshLambertMaterial({color:0x173d31}));
- g.rotation.x=-Math.PI/2;g.position.set(-340,-.5,110);S.add(g);
- const grid=new THREE.GridHelper(3000,150,0x2a5546,0x1f4a3c);grid.position.set(-340,0,110);S.add(grid);
- // town glow
- const tg=new THREE.Mesh(new THREE.CircleGeometry(95,48),new THREE.MeshBasicMaterial({color:0x2c5f4d,transparent:true,opacity:.55}));
- tg.rotation.x=-Math.PI/2;tg.position.set(15,0.1,10);S.add(tg);
+ const g=new THREE.Mesh(new THREE.CircleGeometry(300,64),new THREE.MeshLambertMaterial({color:0x173d31}));
+ g.rotation.x=-Math.PI/2;g.position.set(CX,-.5,CZ);S.add(g);
+ const grid=new THREE.GridHelper(600,60,0x2a5546,0x1f4a3c);grid.position.set(CX,0,CZ);S.add(grid);
+ const tg=new THREE.Mesh(new THREE.CircleGeometry(62,48),new THREE.MeshBasicMaterial({color:0x2c5f4d,transparent:true,opacity:.55}));
+ tg.rotation.x=-Math.PI/2;tg.position.set(CX,0.1,CZ);S.add(tg);
 
- const tube=(pts,r,col,op=1)=>{const c=new THREE.CatmullRomCurve3(pts);const m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(40,pts.length*20),r,8,false),new THREE.MeshLambertMaterial({color:col,transparent:op<1,opacity:op}));S.add(m);return c};
- // River Medway, approximate
- const river=[[51.292,0.507],[51.283,0.5135],[51.2755,0.5185],[51.2712,0.5182],[51.264,0.514],[51.258,0.505],[51.2535,0.486],[51.252,0.466],[51.247,0.447],[51.2488,0.432],[51.2493,0.42],[51.247,0.405]].map(a=>P(a[0],a[1],.4));
- tube(river,4,0x5fa9c8,.85);
- // rail line, approximate, dashed
- const rail=new THREE.CatmullRomCurve3([[51.2706,0.5152],[51.2655,0.5105],[51.2600,0.5020],[51.2555,0.4845],[51.2530,0.4650],[51.2490,0.4460],[51.2497,0.4226]].map(a=>P(a[0],a[1],1.2)));
- const rg=new THREE.BufferGeometry().setFromPoints(rail.getPoints(200));
- const rl=new THREE.Line(rg,new THREE.LineDashedMaterial({color:0xdfe9e4,dashSize:8,gapSize:6}));rl.computeLineDistances();S.add(rl);
+ // River Medway through town, approximate
+ const river=[[51.2860,0.5120],[51.2790,0.5160],[51.2750,0.5172],[51.2718,0.5172],[51.2690,0.5166],[51.2640,0.5145]].map(a=>P(a[0],a[1],.3));
+ S.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(river),80,3,8,false),new THREE.MeshLambertMaterial({color:0x5fa9c8,transparent:true,opacity:.85})));
+ // rail stub towards Wateringbury, dashed
+ const rail=new THREE.CatmullRomCurve3([[51.2745,0.5165],[51.2706,0.5152],[51.2672,0.5128],[51.2645,0.5105]].map(a=>P(a[0],a[1],.8)));
+ const rl=new THREE.Line(new THREE.BufferGeometry().setFromPoints(rail.getPoints(80)),new THREE.LineDashedMaterial({color:0xdfe9e4,dashSize:3,gapSize:2.5}));rl.computeLineDistances();S.add(rl);
 
  // markers
- const glass=new THREE.CylinderGeometry(3.2,2.4,9,20),foam=new THREE.CylinderGeometry(3.3,3.3,2.2,20),pole=new THREE.CylinderGeometry(.35,.35,14,6);
+ const glass=new THREE.CylinderGeometry(1.7,1.3,4.6,20),foam=new THREE.CylinderGeometry(1.75,1.75,1.2,20),pole=new THREE.CylinderGeometry(.2,.2,7,6);
  const mGl=new THREE.MeshLambertMaterial({color:0xe8a33d,emissive:0x5a3005}),mFo=new THREE.MeshLambertMaterial({color:0xfffaf0,emissive:0x333333}),mPo=new THREE.MeshLambertMaterial({color:0xcfd8d3});
  const hits=[],labels=[];
- STOPS.forEach((s,i)=>{
+ MAP.forEach((s,i)=>{
   const p=P(s.lat,s.lon),grp=new THREE.Group();grp.position.copy(p);
-  const po=new THREE.Mesh(pole,mPo);po.position.y=7;grp.add(po);
-  const gl=new THREE.Mesh(glass,mGl);gl.position.y=18.5;gl.userData.i=i;grp.add(gl);
-  const fo=new THREE.Mesh(foam,mFo);fo.position.y=24;fo.userData.i=i;grp.add(fo);
-  const sh=new THREE.Mesh(new THREE.CircleGeometry(4,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.y=.2;grp.add(sh);
+  const po=new THREE.Mesh(pole,mPo);po.position.y=3.5;grp.add(po);
+  const gl=new THREE.Mesh(glass,mGl);gl.position.y=9.3;gl.userData.i=i;grp.add(gl);
+  const fo=new THREE.Mesh(foam,mFo);fo.position.y=12.2;fo.userData.i=i;grp.add(fo);
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(2,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.y=.2;grp.add(sh);
   S.add(grp);hits.push(gl,fo);
-  labels.push({v:p.clone().setY(28),html:`<i>${s.n}</i><span>${esc(s.name)}</span>`,cls:"",i});
+  labels.push({v:p.clone().setY(14),html:`<i>${s.n}</i><span>${esc(s.name)}</span>`,cls:"",i});
  });
- Object.values(STN).forEach(s=>{
-  const p=P(s.lat,s.lon);const b=new THREE.Mesh(new THREE.BoxGeometry(12,4,5),new THREE.MeshLambertMaterial({color:0xdfe9e4}));b.position.copy(p).setY(2);S.add(b);
-  labels.push({v:p.clone().setY(8),html:`<i>Rail</i><span>${s.name}</span>`,cls:"st"});
- });
- labels.push({v:P(51.2545,0.475,2),html:`<span>River Medway</span>`,cls:"rv"});
+ const mw=P(STN.mw.lat,STN.mw.lon);
+ const stb=new THREE.Mesh(new THREE.BoxGeometry(8,2.5,3),new THREE.MeshLambertMaterial({color:0xdfe9e4}));stb.position.copy(mw).setY(1.3);stb.rotation.y=.6;S.add(stb);
+ labels.push({v:mw.clone().setY(5),html:`<i>Rail</i><span>${STN.mw.name}</span>`,cls:"st"});
+ labels.push({v:P(51.2645,0.5105,2),html:`<span>To Wateringbury</span>`,cls:"rv"});
+ labels.push({v:P(51.2795,0.5158,2),html:`<span>River Medway</span>`,cls:"rv"});
  lab.innerHTML=labels.map((l,k)=>`<div class="lb ${l.cls}" ${l.i!=null?`data-i="${l.i}"`:""} data-k="${k}">${l.html}</div>`).join("");
  const lbEls=[...lab.children];
  lbEls.forEach(el=>{if(el.dataset.i!=null)el.onclick=()=>pick(+el.dataset.i)});
 
- // route: station -> 1..8 -> station (walking arcs), rail, station -> 9
- const arc=(a,b)=>{const m=a.clone().add(b).multiplyScalar(.5);m.y=Math.max(6,a.distanceTo(b)*.18);return new THREE.QuadraticBezierCurve3(a.clone().setY(1.5),m,b.clone().setY(1.5))};
- const legs=[],mw=P(STN.mw.lat,STN.mw.lon),wb=P(STN.wb.lat,STN.wb.lon),sp=STOPS.map(s=>P(s.lat,s.lon));
- const walkPts=[mw,...sp.slice(0,9),mw];
+ // route: Maidstone West -> 1..9 -> Maidstone West
+ const arc=(a,b)=>{const m=a.clone().add(b).multiplyScalar(.5);m.y=Math.max(3,a.distanceTo(b)*.2);return new THREE.QuadraticBezierCurve3(a.clone().setY(.8),m,b.clone().setY(.8))};
+ const sp=MAP.map(s=>P(s.lat,s.lon)),walkPts=[mw,...sp,mw],legs=[];
  for(let i=0;i<walkPts.length-1;i++)legs.push(arc(walkPts[i],walkPts[i+1]));
- legs.push(rail);legs.push(arc(wb,sp[9]));
  const mWalk=new THREE.MeshLambertMaterial({color:0xe63946,emissive:0x4a0b10});
- legs.forEach((c,i)=>{if(c===rail)return;S.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,1.1,8,false),mWalk))});
+ legs.forEach(c=>S.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.6,8,false),mWalk)));
  const path=new THREE.CurvePath();legs.forEach(c=>path.add(c));
- const walker=new THREE.Mesh(new THREE.SphereGeometry(3.2,20,16),new THREE.MeshBasicMaterial({color:0xfffaf0}));walker.visible=false;S.add(walker);
- const halo=new THREE.PointLight(0xfff2dd,1.2,80);walker.add(halo);
+ const walker=new THREE.Mesh(new THREE.SphereGeometry(1.8,20,16),new THREE.MeshBasicMaterial({color:0xfffaf0}));walker.visible=false;S.add(walker);
+ walker.add(new THREE.PointLight(0xfff2dd,1.2,40));
 
  // snow
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
- const N=900,sg=new THREE.BufferGeometry(),sa=new Float32Array(N*3);
- for(let i=0;i<N;i++){sa[i*3]=(Math.random()-.5)*900-150;sa[i*3+1]=Math.random()*300;sa[i*3+2]=(Math.random()-.5)*700+60}
+ const N=700,sg=new THREE.BufferGeometry(),sa=new Float32Array(N*3);
+ for(let i=0;i<N;i++){sa[i*3]=(Math.random()-.5)*320+CX;sa[i*3+1]=Math.random()*160;sa[i*3+2]=(Math.random()-.5)*320+CZ}
  sg.setAttribute("position",new THREE.BufferAttribute(sa,3));
- const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:1.6,transparent:true,opacity:.8}));S.add(snow);
+ S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.9,transparent:true,opacity:.8})));
 
- // camera views
- const VIEWS={town:{pos:new THREE.Vector3(70,190,240),tgt:new THREE.Vector3(5,0,-10)},all:{pos:new THREE.Vector3(-200,620,700),tgt:new THREE.Vector3(-330,0,100)}};
+ // camera
+ const HOME={pos:new THREE.Vector3(CX+55,105,CZ+115),tgt:new THREE.Vector3(CX,0,CZ)};
  let fly=null;
  const go=(pos,tgt)=>{fly={p0:C.position.clone(),t0:O.target.clone(),p1:pos,t1:tgt,s:performance.now()}};
- C.position.copy(VIEWS.town.pos);O.target.copy(VIEWS.town.tgt);
- const setView=v=>{$("vTown").setAttribute("aria-pressed",v==="town");$("vAll").setAttribute("aria-pressed",v==="all");go(VIEWS[v].pos.clone(),VIEWS[v].tgt.clone())};
- $("vTown").onclick=()=>setView("town");$("vAll").onclick=()=>setView("all");
- pick=i=>{showCard(i);const p=sp[i];const off=C.position.clone().sub(O.target).normalize().multiplyScalar(i===STOPS.length-1?220:150);off.y=Math.max(off.y,70);go(p.clone().add(off),p.clone());$("vTown").setAttribute("aria-pressed",false);$("vAll").setAttribute("aria-pressed",false)};
+ C.position.copy(HOME.pos);O.target.copy(HOME.tgt);
+ $("vTown").onclick=()=>{$("vTown").setAttribute("aria-pressed",true);go(HOME.pos.clone(),HOME.tgt.clone())};
+ $("vAll").onclick=()=>{O.autoRotate=!O.autoRotate;$("vAll").setAttribute("aria-pressed",O.autoRotate)};
+ pick=i=>{showCard(i);if(i>=MAP.length)return;const p=sp[i];const off=C.position.clone().sub(O.target).normalize().multiplyScalar(60);off.y=Math.max(off.y,32);go(p.clone().add(off),p.clone());$("vTown").setAttribute("aria-pressed",false)};
 
  // play
  let playing=null;
  $("play").onclick=()=>{if(playing){playing=null;walker.visible=false;$("play").textContent="Play the route";return}
-  playing={s:performance.now()};walker.visible=true;$("play").textContent="Stop";setView("all")};
+  playing={s:performance.now()};walker.visible=true;$("play").textContent="Stop";$("vTown").click()};
 
  // picking
  const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
@@ -277,8 +274,8 @@ if(window.THREE&&THREE.OrbitControls){
  const loop=now=>{
   requestAnimationFrame(loop);
   if(fly){const k=Math.min(1,(now-fly.s)/(reduce?1:1200)),e=ease(k);C.position.lerpVectors(fly.p0,fly.p1,e);O.target.lerpVectors(fly.t0,fly.t1,e);if(k>=1)fly=null}
-  if(playing){const k=((now-playing.s)/24000);if(k>=1){playing=null;walker.visible=false;$("play").textContent="Play again"}else{walker.position.copy(path.getPointAt(k));
-   let best=-1,bd=1e9;sp.forEach((p,i)=>{const d=p.distanceTo(walker.position);if(d<bd){bd=d;best=i}});if(bd<8&&best!==sel)showCard(best)}}
+  if(playing){const k=((now-playing.s)/20000);if(k>=1){playing=null;walker.visible=false;$("play").textContent="Play again"}else{walker.position.copy(path.getPointAt(k));
+   let best=-1,bd=1e9;sp.forEach((p,i)=>{const d=p.distanceTo(walker.position);if(d<bd){bd=d;best=i}});if(bd<4&&best!==sel)showCard(best)}}
   if(!reduce){const a=sg.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=.25;if(a[i]<0)a[i]=300}sg.attributes.position.needsUpdate=true}
   O.update();R.render(S,C);
   const w=box.clientWidth,h=box.clientHeight;
