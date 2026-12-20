@@ -78,7 +78,7 @@ footer{color:var(--soft);font-size:14px}
 <div class="facts">
 <div><b>11 pubs</b>10 in Maidstone, 1 in Wateringbury</div>
 <div><b>12:36</b>train out from Wateringbury</div>
-<div><b>21:05</b>train back from Maidstone West</div>
+<div><b>21:30</b>train back from Maidstone West</div>
 <div><b>~4 km</b>walking in total</div>
 </div>
 </div></header>
@@ -110,7 +110,7 @@ footer{color:var(--soft);font-size:14px}
 <h3>Trains</h3>
 <ul>
 <li>Out: 12:36 Wateringbury to Maidstone West, about 15 minutes. Next one 13:36.</li>
-<li>Back: 21:05 Maidstone West to Wateringbury. The 20:05 is the safe backup.</li>
+<li>Back: 21:30 Maidstone West to Wateringbury, arriving about 21:41. If it isn't running on Christmas Eve, take the train before.</li>
 <li>Southeastern runs a revised timetable on Christmas Eve with no trains after about 22:00. Check exact times on <a href="https://www.nationalrail.co.uk/">National Rail</a> on the day. If you miss it, a taxi takes 10 to 15 minutes.</li>
 </ul>
 </div>
@@ -141,14 +141,14 @@ const STOPS=[
  {n:7,t:"17:45",e:"18:25",name:"Ye Olde Thirsty Pig",addr:"4A Knightrider Street, ME15 6LP",style:"Lively",rule:"Santa's entrance: walk in with a \u201cHo ho ho\u201d",note:"Historic 15th-century pub with a wide ale range.",lat:51.270458,lon:0.525044,walk:"8 min walk"},
  {n:8,t:"18:35",e:"19:10",name:"Bullseye (was The Brenchley)",addr:"91 High Street, ME14 1SA",style:"Lively",rule:"Pass the parcel: whoever ends up holding the tat at the end of the pint wears it to the next pub",note:"CAMRA now lists The Brenchley as the Bullseye. Worth checking it's the place you remember.",lat:51.273455,lon:0.522604,walk:"1 min walk"},
  {n:9,t:"19:15",e:"19:50",name:"The Muggleton Inn",addr:"8-9 High Street, ME14 1HJ",style:"Cheap",rule:"Rudolph: last to finish wears the red nose to the next pub",note:"Wetherspoon in a grand old High Street building.",lat:51.273699,lon:0.52231,walk:"5 min walk"},
- {n:10,t:"20:00",e:"20:50",name:"Drakes",addr:"9 Fairmeadow, ME14 1JP",style:"Lively",rule:"If the band plays, everyone dances for one song",note:"Riverside bar with live bands. Usually opens 4pm on Thursdays, which is why it's last. Leave by 20:52 for the train.",lat:51.273099,lon:0.518637,walk:"8 min walk to Maidstone West"},
- {n:11,t:"21:30",e:"close",name:"The Wateringbury",addr:"Tonbridge Road, Wateringbury, ME18 5NS",style:"The finish",rule:"Christmas toast: everyone gives a 20-second highlight of their year before the last sip",note:"Last pint of the night. Usually closes at 11pm.",lat:51.254805,lon:0.424465,walk:""}
+ {n:10,t:"20:00",e:"21:15",name:"Drakes",addr:"9 Fairmeadow, ME14 1JP",style:"Lively",rule:"If the band plays, everyone dances for one song",note:"Riverside bar with live bands. Usually opens 4pm on Thursdays, which is why it's last. Leave by 21:17 for the train.",lat:51.273099,lon:0.518637,walk:"8 min walk to Maidstone West"},
+ {n:11,t:"21:55",e:"close",name:"The Wateringbury",addr:"Tonbridge Road, Wateringbury, ME18 5NS",style:"The finish",rule:"Christmas toast: everyone gives a 20-second highlight of their year before the last sip",note:"Last pint of the night, about an hour before its usual 11pm close.",lat:51.254805,lon:0.424465,walk:""}
 ];
 const STN={mw:{name:"Maidstone West",lat:51.2706,lon:0.5152},wb:{name:"Wateringbury station",lat:51.2497,lon:0.4226}};
 const ROWS=[
  {tr:1,t:"12:36",name:"Train out",sub:"Wateringbury to Maidstone West, arrive about 12:52"},
  ...STOPS.slice(0,10),
- {tr:1,t:"21:05",name:"Train back",sub:"Maidstone West to Wateringbury, arrive about 21:16, then 10 min walk"},
+ {tr:1,t:"21:30",name:"Train back",sub:"Maidstone West to Wateringbury, arrive about 21:41, then 10 min walk"},
  STOPS[10]
 ];
 const $=id=>document.getElementById(id);
@@ -160,7 +160,7 @@ $("list").innerHTML=ROWS.map((r,i)=>r.tr
  :`<li class="stop" tabindex="0" data-i="${r.n-1}"><span class="tm">${r.t}</span><div><b>${r.n}. ${esc(r.name)}</b><small>${esc(r.rule)}</small></div></li>`).join("");
 const mins=s=>{const[a,b]=s.split(":").map(Number);return a*60+b};
 const D0=mins("12:36"),D1=mins("23:00");
-const seg=[["12:36","12:52","Train","#8fc9e0"],["12:52","13:40","1","#e8a33d"],["13:40","20:52","Pubs 2 to 10","#e8a33d"],["20:52","21:16","Train","#8fc9e0"],["21:16","23:00","11","#fffaf0"]];
+const seg=[["12:36","12:52","Train","#8fc9e0"],["12:52","13:40","1","#e8a33d"],["13:40","21:17","Pubs 2 to 10","#e8a33d"],["21:17","21:41","Train","#8fc9e0"],["21:41","23:00","11","#fffaf0"]];
 $("bar").innerHTML=seg.map(s=>`<div style="width:${(mins(s[1])-mins(s[0]))/(D1-D0)*100}%;background:${s[3]}">${s[2]}</div>`).join("");
 
 let sel=0;
